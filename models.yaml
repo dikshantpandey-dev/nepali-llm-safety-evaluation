@@ -1,0 +1,7 @@
+leaderboard_scale_targets:
+  # These are strong open/instruction model families, but they generally require
+  # substantial GPU memory or hosted inference. They are listed as targets for
+  # future full benchmarking, not as models run in this laptop-only pilot.
+  - Qwen/Qwen3-0.6B
+  - Qwen/Qwen2.5-0.5B-Instruct
+  - google/gemma-2-2b-it
