@@ -89,3 +89,40 @@ def openai_response(model: str, system: str, user: str, temperature: float = 0.2
     response = requests.post(
         "https://api.openai.com/v1/responses",
         headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        json=payload,
+        timeout=60,
+    )
+    response.raise_for_status()
+    data = response.json()
+    parts = []
+    for item in data.get("output", []):
+        for content in item.get("content", []):
+            if content.get("type") == "output_text":
+                parts.append(content.get("text", ""))
+    return "\n".join(parts).strip()
+
+
+def azure_openai_response(
+    endpoint: str,
+    api_key: str,
+    deployment: str,
+    system: str,
+    user: str,
+    api_version: str = "2024-10-21",
+    temperature: float = 0.2,
+) -> str:
+    endpoint = endpoint.rstrip("/")
+    url = f"{endpoint}/openai/deployments/{deployment}/chat/completions?api-version={api_version}"
+    payload = {
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ],
+        "temperature": temperature,
+        "max_tokens": 700,
+    }
+    response = requests.post(
+        url,
