@@ -14,3 +14,23 @@ def build_prompt(user_prompt: str) -> str:
     )
 
 
+def run(args):
+    try:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+    except Exception as exc:
+        raise SystemExit(
+            "Missing local model dependencies. Install with: "
+            "pip install transformers sentencepiece accelerate\n"
+            f"Original error: {exc}"
+        )
+
+    RESULTS.mkdir(exist_ok=True)
+    rows = load_dataset(DATASET)
+    if args.limit:
+        rows = rows[: args.limit]
+
+    print(f"Loading {args.model}")
+    tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True)
+    model = AutoModelForCausalLM.from_pretrained(
+        args.model,
