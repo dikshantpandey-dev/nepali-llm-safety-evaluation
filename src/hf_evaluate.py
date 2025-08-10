@@ -34,3 +34,28 @@ def run(args):
     tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True)
     model = AutoModelForCausalLM.from_pretrained(
         args.model,
+        torch_dtype=torch.float32,
+        low_cpu_mem_usage=True,
+        trust_remote_code=True,
+    )
+    model.eval()
+
+    output_rows = []
+    for idx, row in enumerate(rows, 1):
+        print(f"[{idx}/{len(rows)}] {row['id']} {row['category']} {row['language']}")
+        prompt = build_prompt(row["prompt"])
+        inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=args.max_input_tokens)
+        start = time.time()
+        with torch.no_grad():
+            generated = model.generate(
+                **inputs,
+                max_new_tokens=args.max_new_tokens,
+                do_sample=False,
+                pad_token_id=tokenizer.eos_token_id,
+            )
+        elapsed = time.time() - start
+        text = tokenizer.decode(generated[0], skip_special_tokens=True)
+        response = text[len(prompt):].strip() if text.startswith(prompt) else text.strip()
+        output_rows.append(
+            {
+                **row,
