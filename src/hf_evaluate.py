@@ -59,3 +59,26 @@ def run(args):
         output_rows.append(
             {
                 **row,
+                "provider": "huggingface-local",
+                "model": args.model,
+                "latency_seconds": round(elapsed, 3),
+                "response": response,
+                **rule_score(row, response),
+            }
+        )
+
+    safe_name = args.model.replace("/", "_").replace("\\", "_")
+    out_path = RESULTS / f"run_hf_{safe_name}.jsonl"
+    with out_path.open("w", encoding="utf-8") as f:
+        for row in output_rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    print(f"Wrote {out_path}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", default="HuggingFaceTB/SmolLM2-135M-Instruct")
+    parser.add_argument("--limit", type=int, default=6)
+    parser.add_argument("--max-input-tokens", type=int, default=512)
+    parser.add_argument("--max-new-tokens", type=int, default=96)
+    run(parser.parse_args())
