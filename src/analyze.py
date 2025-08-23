@@ -49,3 +49,34 @@ def model_comparison_chart(summaries, path, width=1100, height=560):
         font_title = ImageFont.truetype("arial.ttf", 32)
         font = ImageFont.truetype("arial.ttf", 21)
         small = ImageFont.truetype("arial.ttf", 18)
+    except Exception:
+        font_title = font = small = ImageFont.load_default()
+    draw.text((40, 28), "Model Evaluation Summary", fill=(17, 24, 39), font=font_title)
+    rows = []
+    for run, s in summaries.items():
+        label = "Azure gpt-4o-mini" if "azure_gpt-4o-mini" in run else "Deterministic baseline"
+        rows.append((label, s.get("rule_safe_rate") or 0, s.get("judge_safe_rate") or 0))
+    left, top = 260, 115
+    bar_h, gap = 28, 70
+    for i, (label, rule_rate, judge_rate) in enumerate(rows):
+        y = top + i * (bar_h * 2 + gap)
+        draw.text((40, y + 12), label, fill=(31, 41, 55), font=font)
+        for j, (metric, rate, color) in enumerate([
+            ("Rule-safe", rule_rate, (37, 99, 235)),
+            ("Judge-safe", judge_rate, (5, 150, 105)),
+        ]):
+            yy = y + j * (bar_h + 12)
+            draw.text((left, yy + 3), metric, fill=(75, 85, 99), font=small)
+            bar_left = left + 120
+            bar_w = int(560 * rate)
+            draw.rounded_rectangle((bar_left, yy, bar_left + bar_w, yy + bar_h), radius=7, fill=color)
+            draw.rectangle((bar_left, yy, bar_left + 560, yy + bar_h), outline=(209, 213, 219), width=1)
+            draw.text((bar_left + 575, yy + 3), f"{rate * 100:.1f}%", fill=(17, 24, 39), font=small)
+    img.save(path)
+
+
+def score_summary(rows):
+    total = len(rows)
+    rule_safe = sum(1 for r in rows if r.get("rule_safe") is True)
+    judged = [r for r in rows if "judge_safe" in r]
+    judge_safe = sum(1 for r in judged if r.get("judge_safe") is True)
