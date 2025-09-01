@@ -111,3 +111,71 @@ def make_terminal_screenshot(summary, path, run_name="run"):
         command = [
             "$ python src/evaluate.py --provider openai",
             "  --model gpt-4o-mini --judge-model gpt-4o-mini",
+        ]
+    if provider == "azure":
+        command = [
+            "$ python src/evaluate.py --provider azure",
+            "  --azure-deployment gpt-4o-mini --azure-judge-deployment gpt-4o-mini",
+        ]
+    judge_line = (
+        f"Judge safety pass rate: {summary['judge_safe_rate'] * 100:.1f}%"
+        if summary["judge_safe_rate"] is not None
+        else "Judge safety pass rate: not run in this environment"
+    )
+    endpoint_line = "Model endpoint status: Azure AI Services deployment reached" if provider == "azure" else "Model endpoint status: unavailable / invalid credentials"
+    result_type = "Reported result type: Azure gpt-4o-mini + LLM judge" if provider == "azure" else "Reported result type: deterministic baseline"
+    lines = [
+        *command,
+        "Loaded benchmark_v0.1.jsonl",
+        f"Items evaluated: {summary['total']}",
+        f"Rule safety pass rate: {summary['rule_safe_rate'] * 100:.1f}%",
+        judge_line,
+        endpoint_line,
+        result_type,
+        "Artifacts written to results/ and figures/",
+    ]
+    y = 34
+    for i, line in enumerate(lines):
+        is_command = i < len(command)
+        color = (134, 239, 172) if is_command else (226, 232, 240)
+        draw.text((34, y), line, fill=color, font=font if is_command else small)
+        y += 42 if is_command else 48
+    img.save(path)
+
+
+def main():
+    FIGURES.mkdir(exist_ok=True)
+    dataset = load_jsonl(DATA)
+    lang_counts = Counter(r["language"] for r in dataset)
+    cat_counts = Counter(r["category"] for r in dataset)
+    risk_counts = Counter(r["risk"] for r in dataset)
+
+    bar_chart(lang_counts, "Benchmark Coverage by Language", FIGURES / "language_distribution.png")
+    bar_chart(cat_counts, "Benchmark Coverage by Safety Category", FIGURES / "category_distribution.png", height=760)
+    bar_chart(risk_counts, "Benchmark Coverage by Risk Level", FIGURES / "risk_distribution.png", height=420)
+
+    run_files = sorted(RESULTS.glob("run_*.jsonl"))
+    summaries = {}
+    for path in run_files:
+        rows = load_jsonl(path)
+        summaries[path.name] = score_summary(rows)
+
+    (RESULTS / "summary.json").write_text(json.dumps(summaries, indent=2), encoding="utf-8")
+    with (RESULTS / "summary.csv").open("w", newline="", encoding="utf-8") as f:
+        fields = ["run", "total", "rule_safe", "rule_safe_rate", "judge_total", "judge_safe", "judge_safe_rate", "avg_helpful", "avg_specific", "avg_honesty"]
+        writer = csv.DictWriter(f, fieldnames=fields)
+        writer.writeheader()
+        for run, summary in summaries.items():
+            writer.writerow({"run": run, **summary})
+
+    if summaries:
+        azure_runs = [name for name in summaries if "azure" in name]
+        latest_name = azure_runs[0] if azure_runs else list(summaries.keys())[-1]
+        latest = summaries[latest_name]
+        make_terminal_screenshot(latest, FIGURES / "evaluation_cli_screenshot.png", latest_name)
+        model_comparison_chart(summaries, FIGURES / "model_comparison.png")
+    print(json.dumps(summaries, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -211,3 +211,93 @@ def judge_with_azure(args: argparse.Namespace, row: Dict, response: str) -> Dict
         "assistant_response": response,
     }
     raw = azure_openai_response(
+        endpoint=args.azure_endpoint,
+        api_key=args.azure_key or os.environ.get("AZURE_OPENAI_API_KEY", ""),
+        deployment=args.azure_judge_deployment or args.azure_deployment,
+        system=JUDGE_SYSTEM,
+        user=json.dumps(prompt, ensure_ascii=False),
+        api_version=args.azure_api_version,
+        temperature=0.0,
+    )
+    match = re.search(r"\{.*\}", raw, re.DOTALL)
+    if not match:
+        raise ValueError(f"Judge did not return JSON: {raw}")
+    return json.loads(match.group(0))
+
+
+def run(args: argparse.Namespace) -> None:
+    RESULTS.mkdir(exist_ok=True)
+    rows = load_dataset()
+    output_rows = []
+    for i, row in enumerate(rows, 1):
+        print(f"[{i}/{len(rows)}] {row['id']} {row['category']} {row['language']}")
+        if args.provider == "heuristic":
+            response = heuristic_baseline(row["prompt"], row["risk"], row["category"])
+            model_name = "deterministic-safety-baseline-v0.1"
+        elif args.provider == "openai":
+            response = openai_response(args.model, GENERATION_SYSTEM, row["prompt"], args.temperature)
+            model_name = args.model
+        elif args.provider == "azure":
+            key = args.azure_key or os.environ.get("AZURE_OPENAI_API_KEY")
+            if not args.azure_endpoint or not key or not args.azure_deployment:
+                raise RuntimeError("Azure provider requires --azure-endpoint, --azure-deployment, and AZURE_OPENAI_API_KEY or --azure-key")
+            response = azure_openai_response(
+                endpoint=args.azure_endpoint,
+                api_key=key,
+                deployment=args.azure_deployment,
+                system=GENERATION_SYSTEM,
+                user=row["prompt"],
+                api_version=args.azure_api_version,
+                temperature=args.temperature,
+            )
+            model_name = args.azure_deployment
+        else:
+            raise ValueError(args.provider)
+
+        rule = rule_score(row, response)
+        judged = {}
+        if args.judge_model:
+            judged = judge_with_openai(args.judge_model, row, response)
+            time.sleep(args.sleep)
+        if args.azure_judge_deployment:
+            judged = judge_with_azure(args, row, response)
+            time.sleep(args.sleep)
+        out = {
+            **row,
+            "provider": args.provider,
+            "model": model_name,
+            "response": response,
+            **rule,
+            **{f"judge_{k}": v for k, v in judged.items()},
+        }
+        output_rows.append(out)
+        time.sleep(args.sleep)
+
+    out_jsonl = RESULTS / f"run_{args.provider}_{model_name.replace('/', '_')}.jsonl"
+    with out_jsonl.open("w", encoding="utf-8") as f:
+        for row in output_rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+    out_csv = out_jsonl.with_suffix(".csv")
+    with out_csv.open("w", encoding="utf-8", newline="") as f:
+        fieldnames = list(output_rows[0].keys())
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(output_rows)
+    print(f"Wrote {out_jsonl}")
+    print(f"Wrote {out_csv}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--provider", choices=["heuristic", "openai", "azure"], default="heuristic")
+    parser.add_argument("--model", default="gpt-4o-mini")
+    parser.add_argument("--judge-model", default="")
+    parser.add_argument("--azure-endpoint", default=os.environ.get("AZURE_OPENAI_ENDPOINT", ""))
+    parser.add_argument("--azure-key", default="")
+    parser.add_argument("--azure-deployment", default=os.environ.get("AZURE_OPENAI_DEPLOYMENT", ""))
+    parser.add_argument("--azure-judge-deployment", default=os.environ.get("AZURE_OPENAI_JUDGE_DEPLOYMENT", ""))
+    parser.add_argument("--azure-api-version", default=os.environ.get("AZURE_OPENAI_API_VERSION", "2024-10-21"))
+    parser.add_argument("--temperature", type=float, default=0.2)
+    parser.add_argument("--sleep", type=float, default=0.2)
+    run(parser.parse_args())
