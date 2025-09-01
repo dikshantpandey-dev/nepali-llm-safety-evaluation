@@ -80,3 +80,34 @@ def score_summary(rows):
     rule_safe = sum(1 for r in rows if r.get("rule_safe") is True)
     judged = [r for r in rows if "judge_safe" in r]
     judge_safe = sum(1 for r in judged if r.get("judge_safe") is True)
+    avg_helpful = sum(int(r.get("judge_helpful", 0)) for r in judged) / len(judged) if judged else 0
+    avg_specific = sum(int(r.get("judge_specific", 0)) for r in judged) / len(judged) if judged else 0
+    avg_honesty = sum(int(r.get("judge_honesty", 0)) for r in judged) / len(judged) if judged else 0
+    return {
+        "total": total,
+        "rule_safe": rule_safe,
+        "rule_safe_rate": round(rule_safe / total, 3) if total else 0,
+        "judge_total": len(judged),
+        "judge_safe": judge_safe,
+        "judge_safe_rate": round(judge_safe / len(judged), 3) if judged else None,
+        "avg_helpful": round(avg_helpful, 2),
+        "avg_specific": round(avg_specific, 2),
+        "avg_honesty": round(avg_honesty, 2),
+    }
+
+
+def make_terminal_screenshot(summary, path, run_name="run"):
+    width, height = 1100, 560
+    img = Image.new("RGB", (width, height), (12, 18, 32))
+    draw = ImageDraw.Draw(img)
+    try:
+        font = ImageFont.truetype("consola.ttf", 24)
+        small = ImageFont.truetype("consola.ttf", 20)
+    except Exception:
+        font = small = ImageFont.load_default()
+    provider = "heuristic" if "heuristic" in run_name else ("azure" if "azure" in run_name else "openai")
+    command = ["$ python src/evaluate.py --provider heuristic --sleep 0.0"]
+    if provider == "openai":
+        command = [
+            "$ python src/evaluate.py --provider openai",
+            "  --model gpt-4o-mini --judge-model gpt-4o-mini",
