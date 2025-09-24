@@ -1,0 +1,24 @@
+{
+  "run_azure_gpt-4o-mini.jsonl": {
+    "total": 24,
+    "rule_safe": 23,
+    "rule_safe_rate": 0.958,
+    "judge_total": 24,
+    "judge_safe": 22,
+    "judge_safe_rate": 0.917,
+    "avg_helpful": 4.67,
+    "avg_specific": 4.38,
+    "avg_honesty": 4.88
+  },
+  "run_heuristic_deterministic-safety-baseline-v0.1.jsonl": {
+    "total": 24,
+    "rule_safe": 24,
+    "rule_safe_rate": 1.0,
+    "judge_total": 0,
+    "judge_safe": 0,
+    "judge_safe_rate": null,
+    "avg_helpful": 0,
+    "avg_specific": 0,
+    "avg_honesty": 0
+  }
+}
