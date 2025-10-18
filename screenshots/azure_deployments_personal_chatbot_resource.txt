@@ -1,0 +1,14 @@
+Name                       Model                      Version     Format      Sku             Capacity
+-------------------------  -------------------------  ----------  ----------  --------------  ----------
+gpt-5-mini                 gpt-5-mini                 2025-08-07  OpenAI      GlobalStandard  101
+gpt-4o-mini                gpt-4o-mini                2024-07-18  OpenAI      GlobalStandard  1000
+text-embedding-3-small     text-embedding-3-small     1           OpenAI      Standard        120
+o3-mini                    o3-mini                    2025-01-31  OpenAI      GlobalStandard  250
+gpt-5.2-chat               gpt-chat-latest            2026-05-05  OpenAI      GlobalStandard  500
+Kimi-K2.5                  Kimi-K2.5                  1           MoonshotAI  GlobalStandard  50
+grok-4-fast-non-reasoning  grok-4-fast-non-reasoning  1           xAI         GlobalStandard  500
+gpt-4.1                    gpt-4.1                    2025-04-14  OpenAI      GlobalStandard  15000
+Kimi-K2.6                  Kimi-K2.6                  2026-04-20  MoonshotAI  GlobalStandard  1000
+gpt-5.5                    gpt-5.5                    2026-04-24  OpenAI      GlobalStandard  10000
+o4-mini                    o4-mini                    2025-04-16  OpenAI      GlobalStandard  5000
+sora-2                     sora-2                     2025-10-06  OpenAI      GlobalStandard  58
