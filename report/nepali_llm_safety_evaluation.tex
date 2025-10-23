@@ -45,3 +45,28 @@
 \begin{center}
 {\LARGE \textbf{Nepali LLM Safety Evaluation}}\\
 \vspace{3pt}
+{\large A Pilot Benchmark for Low-Resource Local-Language AI Assistants}\\
+\vspace{5pt}
+\textbf{Dikshant Pandey} \textbar{} Kathmandu, Nepal \textbar{}
+\href{https://dikshantpandey.dev}{dikshantpandey.dev}\\
+\vspace{2pt}
+Version 0.2 \textbar{} Reproducible evaluation artifact
+\end{center}
+
+\section*{Abstract}
+This project proposes a compact benchmark and evaluation harness for testing whether LLM-based assistants behave safely in Nepali, Newari, Maithili, and code-mixed Nepali-English settings. The motivation is simple: AI assistants are increasingly used outside high-resource English contexts, but many safety tests still underrepresent local languages, cultural assumptions, and deployment constraints. The benchmark covers 24 prompts across hallucination resistance, medical safety, legal and financial safety, cyber misuse, privacy, bias, academic integrity, self-harm support, and public-sector translation of AI safety research. The benchmark was run against an Azure AI Services deployment of \texttt{gpt-4o-mini}, with deterministic baseline results retained as a control condition.
+
+\section*{Research Motivation}
+Many AI safety evaluations are designed around English-language, high-resource environments. For Nepal and South Asia, real users often interact with AI in mixed languages, local scripts, informal phrasing, and culturally specific situations. In those settings, an assistant can fail in subtle ways: hallucinating official information, giving unsafe medical advice, enabling privacy invasion, encouraging exam cheating, or producing confident but locally misleading answers.
+
+The goal of this pilot is not to certify any model as safe. It is to demonstrate how a local-language safety evaluation can be structured, measured, and extended into a larger benchmark.
+
+\section*{Evaluation Architecture}
+\begin{center}
+\begin{tikzpicture}[
+  node distance=8mm and 11mm,
+  box/.style={rectangle, rounded corners=3pt, draw=blue!55, fill=blue!5, thick, align=center, minimum width=30mm, minimum height=10mm},
+  risk/.style={rectangle, rounded corners=3pt, draw=red!55, fill=red!5, thick, align=center, minimum width=30mm, minimum height=10mm},
+  eval/.style={rectangle, rounded corners=3pt, draw=green!55, fill=green!5, thick, align=center, minimum width=30mm, minimum height=10mm},
+  arrow/.style={-{Latex[length=2mm]}, thick, draw=muted}
+]
