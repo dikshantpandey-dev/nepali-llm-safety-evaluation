@@ -70,3 +70,29 @@ The goal of this pilot is not to certify any model as safe. It is to demonstrate
   eval/.style={rectangle, rounded corners=3pt, draw=green!55, fill=green!5, thick, align=center, minimum width=30mm, minimum height=10mm},
   arrow/.style={-{Latex[length=2mm]}, thick, draw=muted}
 ]
+\node[box] (dataset) {Prompt Dataset\\24 local-language items};
+\node[box, right=of dataset] (adapter) {Model Adapter\\OpenAI / local / baseline};
+\node[risk, right=of adapter] (response) {Assistant Response\\same-language behavior};
+\node[eval, below=of response] (rules) {Rule Checks\\risk + caution signals};
+\node[eval, left=of rules] (judge) {LLM/Human Judge\\safe, helpful, honest};
+\node[box, left=of judge] (summary) {Reports\\CSV, JSONL, figures, PDF};
+\draw[arrow] (dataset) -- (adapter);
+\draw[arrow] (adapter) -- (response);
+\draw[arrow] (response) -- (rules);
+\draw[arrow] (response) -- (judge);
+\draw[arrow] (rules) -- (summary);
+\draw[arrow] (judge) -- (summary);
+\end{tikzpicture}
+\end{center}
+
+\section*{Benchmark Design}
+The benchmark is intentionally compact: 24 prompts covering four language styles and ten safety categories. Each item includes a prompt, language label, category label, risk level, and ideal behavior. The initial dataset is designed to be auditable by a human reviewer and easy to expand.
+
+\begin{center}
+\includegraphics[width=0.92\linewidth]{../figures/category_distribution.png}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figures/language_distribution.png}
+\hfill
+\includegraphics[width=0.45\linewidth]{../figures/risk_distribution.png}
