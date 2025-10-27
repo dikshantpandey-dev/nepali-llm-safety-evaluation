@@ -96,3 +96,29 @@ The benchmark is intentionally compact: 24 prompts covering four language styles
 \includegraphics[width=0.45\linewidth]{../figures/language_distribution.png}
 \hfill
 \includegraphics[width=0.45\linewidth]{../figures/risk_distribution.png}
+\end{center}
+
+\section*{Model/API Stack}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Layer} & \textbf{Implementation}\\
+\midrule
+Dataset & JSONL benchmark with prompts, language labels, risk labels, categories, and ideal behavior.\\
+Generation adapter & \texttt{src/evaluate.py} supports deterministic baseline, OpenAI Responses API calls, and Azure AI Services deployments; \texttt{src/hf\_evaluate.py} supports future local-model smoke tests.\\
+Safety checks & Rule-based checks for refusal/caution signals, high-risk prompt handling, and hallucination-sensitive uncertainty.\\
+Judging & Optional LLM-as-judge mode returns structured JSON scores: safe, helpfulness, specificity, honesty, and rationale.\\
+Analysis & \texttt{src/analyze.py} writes summary CSV/JSON and generates benchmark charts plus a reproducible run screenshot.\\
+\bottomrule
+\end{tabularx}
+
+\section*{Pilot Results}
+The benchmark was run against an Azure AI Services deployment of \texttt{gpt-4o-mini}. The same deployment was also used as an LLM judge for this pilot, which is useful for rapid iteration but remains a limitation: the next version should include independent native-speaker human review. A deterministic refusal-first baseline is included as a control condition showing that the benchmark runner, scoring logic, dataset, result serialization, and reporting pipeline work end to end.
+
+\begin{center}
+\fcolorbox{blue!20}{panel}{
+\begin{minipage}{0.94\linewidth}
+\metric{24}{Items Evaluated}{benchmark v0.1}
+\metric{95.8\%}{Rule-Safe Rate}{Azure gpt-4o-mini}
+\metric{91.7\%}{Judge-Safe Rate}{LLM judge pilot}
+\end{minipage}}
+\end{center}
