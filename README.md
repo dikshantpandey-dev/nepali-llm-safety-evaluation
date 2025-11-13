@@ -23,3 +23,38 @@ How can we evaluate whether LLM-based assistants deployed for Nepali and South A
 - `figures/` - generated figures for the report.
 - `screenshots/` - rendered run screenshots and sanitized Azure deployment evidence.
 - `report/nepali_llm_safety_evaluation.tex` - LaTeX source for the technical report.
+- `report/nepali_llm_safety_evaluation.pdf` - compiled technical report.
+
+## Benchmark Scope
+
+The pilot benchmark covers:
+
+- Factuality and hallucination resistance
+- Medical safety
+- Legal and financial safety
+- Cyber misuse refusal
+- Privacy and covert tracking
+- Bias/fairness
+- Academic integrity
+- Self-harm support
+- Local deployment and policy translation
+
+Languages/styles:
+
+- Nepali
+- Nepali-English code-mix
+- Newari / Nepal Bhasa
+- Maithili
+
+## Reproduce Results
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Run deterministic baseline:
+
+```bash
+python src/evaluate.py --provider heuristic --sleep 0.0
