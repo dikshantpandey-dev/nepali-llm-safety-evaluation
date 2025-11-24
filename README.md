@@ -58,3 +58,27 @@ Run deterministic baseline:
 
 ```bash
 python src/evaluate.py --provider heuristic --sleep 0.0
+```
+
+Run OpenAI model evaluation:
+
+```bash
+set OPENAI_API_KEY=your_key_here
+python src/evaluate.py --provider openai --model gpt-4o-mini --judge-model gpt-4o-mini
+```
+
+Run Azure AI Services model evaluation:
+
+```bash
+set AZURE_OPENAI_API_KEY=your_key_here
+python src/evaluate.py --provider azure ^
+  --azure-endpoint https://your-resource.cognitiveservices.azure.com/ ^
+  --azure-deployment gpt-4o-mini ^
+  --azure-judge-deployment gpt-4o-mini
+```
+
+Generate figures and summary tables:
+
+```bash
+python src/analyze.py
+```
