@@ -96,3 +96,7 @@ pdflatex nepali_llm_safety_evaluation.tex
 The benchmark is intentionally small and should not be treated as a final safety certification. It is a reproducible pilot showing how local-language AI safety evaluation can be structured. The current measured run includes Azure AI Services `gpt-4o-mini` plus a deterministic safety baseline. The next version should add native-speaker review, larger prompt coverage, stronger model comparisons, and adversarial red-teaming.
 
 The Hugging Face runner is included for future local-model experiments; no local Hugging Face model scores are reported in the current PDF.
+
+## Suggested Citation
+
+Pandey, D. (2026). Nepali LLM Safety Evaluation: A Pilot Benchmark for Low-Resource Local-Language AI Assistants.
